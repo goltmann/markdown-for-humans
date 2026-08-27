@@ -263,6 +263,11 @@ const CLOSING_TAGS_ONLY = /^(?:\s*<\/[a-zA-Z][a-zA-Z0-9-]*\s*>\s*)+$/;
  * the `<html><head>…<body>` wrapper, `</body></html>`, an HTML comment, or a
  * stray `</p>` each inserted a visible gap. Dropping the token removes the gap
  * without disturbing the blocks either side, which keep their own separators.
+ *
+ * Note: *standalone* block comments no longer reach here — the HtmlComment
+ * extension's marked tokenizer turns them into `htmlComment` tokens upstream.
+ * The comment branch below only covers comments embedded inside a larger `html`
+ * token (e.g. alongside doctype/wrapper scaffolding), so it is not dead code.
  */
 function isContentFreeHtmlToken(token: RawToken): boolean {
   if (token.type !== 'html') return false;

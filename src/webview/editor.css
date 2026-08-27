@@ -3403,6 +3403,27 @@ body.saving-feedback {
     box-shadow 120ms ease;
 }
 
+.md4h-html-comment {
+  display: block;
+  margin: 1em 0;
+  padding: 0.4em 0.75em;
+  border-left: 3px solid var(--vscode-editorLineNumber-foreground, rgba(127, 127, 127, 0.6));
+  border-radius: 2px;
+  background-color: var(--vscode-textBlockQuote-background, rgba(127, 127, 127, 0.08));
+  color: var(--vscode-descriptionForeground, rgba(127, 127, 127, 0.9));
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-style: italic;
+  font-size: 0.9em;
+  white-space: pre-wrap;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.md4h-html-comment.ProseMirror-selectednode {
+  outline: 2px solid var(--vscode-editor-selectionBackground, #007acc);
+  outline-offset: 2px;
+}
+
 .md4h-math-block:hover {
   background-color: var(--vscode-editor-hoverHighlightBackground, rgba(127, 127, 127, 0.08));
 }

@@ -39,6 +39,11 @@ describe('isMarkdownStructurallyEquivalent', () => {
       expect(isMarkdownStructurallyEquivalent('a **bold** here', 'a __bold__ here')).toBe(true);
     });
 
+    test('identical HTML comments are equivalent (preserved round-trip)', () => {
+      const a = '<!-- a note -->\n\ntext\n';
+      expect(isMarkdownStructurallyEquivalent(a, a)).toBe(true);
+    });
+
     test('extra blank lines between blocks', () => {
       const tight = 'para one\n\npara two\n';
       const loose = 'para one\n\n\n\npara two\n';
@@ -113,6 +118,10 @@ describe('isMarkdownStructurallyEquivalent', () => {
       const ts = '```ts\nx;\n```\n';
       const js = '```js\nx;\n```\n';
       expect(isMarkdownStructurallyEquivalent(ts, js)).toBe(false);
+    });
+
+    test('changed HTML comment text is a real edit', () => {
+      expect(isMarkdownStructurallyEquivalent('<!-- a -->\n', '<!-- b -->\n')).toBe(false);
     });
   });
 

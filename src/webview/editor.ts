@@ -21,6 +21,7 @@ import { Mermaid } from './extensions/mermaid';
 import { InlineMath } from './extensions/inlineMath';
 import { MathBlock } from './extensions/mathBlock';
 import { MathSlashCommand } from './extensions/mathSlashCommand';
+import { HtmlComment } from './extensions/htmlComment';
 import { IndentedImageCodeBlock } from './extensions/indentedImageCodeBlock';
 import { CodeBlockWithCopy } from './extensions/codeBlockWithCopy';
 import { SpaceFriendlyImagePaths } from './extensions/spaceFriendlyImagePaths';
@@ -585,6 +586,9 @@ function initializeEditor(initialContent: string) {
         ...mathExtensions,
         // Mermaid must be before CodeBlockLowlight to intercept mermaid code blocks
         Mermaid,
+        // Intercept standalone `<!-- ... -->` blocks as htmlComment nodes so they
+        // survive the WYSIWYG round-trip instead of being dropped on parse.
+        HtmlComment,
         // Must be before CodeBlockLowlight to intercept indented "code" tokens containing images
         IndentedImageCodeBlock,
         // Fallback: treat standalone image lines with spaces in the path as images.

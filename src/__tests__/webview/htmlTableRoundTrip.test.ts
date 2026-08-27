@@ -21,6 +21,7 @@ import StarterKit from '@tiptap/starter-kit';
 import { Markdown } from '@tiptap/markdown';
 import { TableCell, TableHeader, TableRow } from '@tiptap/extension-table';
 import { HtmlPreservingTable } from '../../webview/extensions/htmlPreservingTable';
+import { HtmlComment } from '../../webview/extensions/htmlComment';
 import { MarkdownParagraph } from '../../webview/extensions/markdownParagraph';
 import { BlankLinePreservation } from '../../webview/extensions/blankLinePreservation';
 import {
@@ -64,6 +65,7 @@ function createEditor(): Editor {
       StarterKit.configure({ paragraph: false } as never),
       MarkdownParagraph,
       BlankLinePreservation,
+      HtmlComment,
       Markdown.configure({ markedOptions: { gfm: true, breaks: true } }),
       HtmlPreservingTable.configure({ HTMLAttributes: { class: 'markdown-table' } }),
       TableRow,
@@ -329,21 +331,23 @@ describe('document scaffolding no longer leaves blank lines', () => {
    * `@tiptap/markdown` runs each HTML token through `generateJSON`, and a
    * fragment with no renderable content still yields a doc holding one empty
    * paragraph — which lands in the document as a blank line. So a bare
-   * doctype, the `<html>`/`<body>` wrapper, a comment, or a stray closing tag
-   * each inserted a visible gap. These assert that scaffolding is dropped
-   * instead.
+   * doctype, the `<html>`/`<body>` wrapper, or a stray closing tag each
+   * inserted a visible gap. These assert that scaffolding is dropped instead.
+   *
+   * HTML comments are deliberately NOT in this list — they carry user content
+   * and are preserved as `htmlComment` nodes (see the assertions below and
+   * htmlComment.test.ts).
    */
   it.each([
     ['a doctype', '<!DOCTYPE html>'],
     ['closing wrapper tags', '</body>\n</html>'],
-    ['an HTML comment', '<!-- just a note -->'],
     ['a stray closing tag', '</p>'],
   ])('drops %s instead of emitting an empty paragraph', (_label, scaffolding) => {
     expect(load(scaffolding)).toEqual([]);
   });
 
-  it('does not insert a gap between blocks separated by scaffolding', () => {
-    expect(load('# A\n\n<!-- note -->\n\n# B')).toEqual(['heading', 'heading']);
+  it('preserves an HTML comment as an htmlComment node between blocks', () => {
+    expect(load('# A\n\n<!-- note -->\n\n# B')).toEqual(['heading', 'htmlComment', 'heading']);
     expect(load('# A\n\n# B')).toEqual(['heading', 'heading']);
   });
 
